@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Painel Operação Postal Gow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1A1A1A; --ink2:#4A4A4A; --mut:#6E737A; --line:#E7E9EC; --bg:#FFFFFF; --soft:#F6F7F9;
+  --red:#DA291C; --yel:#F2B300; --blu:#1F6FD6; --grn:#2E9E48;
+  --rec:#E3E3E3; --fora:#B8B8B8; --dentro:#4A4A4A;
+  --t-proc:#FCE6D8; --t-exp:#FDF0C4; --t-tr:#EAF2FD; --t-ent:#F3F3F3; --t-bx:#E9F6ED;
+  --ag1:#CFE2FA; --ag2:#9CC5F3; --ag3:#4F93E6; --ag4:#1F6FD6; --ag5:#0E3F80;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+.top{background:var(--ink);color:#fff;border-bottom:4px solid var(--red)}
+.top .in{max-width:1240px;margin:0 auto;padding:22px 28px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.top h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.top p{margin:4px 0 0;color:#B9BDC3;font-size:13px}
+.stamp{display:flex;align-items:center;gap:10px}
+.stamp .dot{width:9px;height:9px;border-radius:50%;background:#3BD16F;box-shadow:0 0 0 4px rgba(59,209,111,.18)}
+.stamp small{display:block;color:#9EA3A9;font-size:11.5px}
+.stamp b{font-size:16px;font-variant-numeric:tabular-nums}
+main{max-width:1240px;margin:0 auto;padding:0 28px 48px}
+.filters{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);margin:0 -28px;padding:8px 28px;border-bottom:1px solid var(--line)}
+.fgrid{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center}
+.fgrp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fl{font-size:12px;font-weight:600;color:var(--mut)}
+.seg{display:inline-flex;background:var(--soft);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:12.5px;font-weight:600;border:0;background:transparent;color:var(--ink2);padding:5px 9px;border-radius:7px;cursor:pointer}
+.seg button.on{background:var(--ink);color:#fff}
+.seg button:disabled{color:#B5B9BE;cursor:not-allowed}
+.pers{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.per{display:flex;align-items:center;gap:5px;background:var(--soft);border-radius:10px;padding:3px 7px}
+.per .tag{font-weight:800;font-size:12px;background:var(--ink);color:#fff;border-radius:5px;padding:2px 7px}
+.per input{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 3px;color:var(--ink);background:#fff;width:112px}
+.per .x{border:0;background:none;color:var(--mut);cursor:pointer;font-size:17px;line-height:1;padding:0 2px}
+.btn{font:inherit;font-size:12.5px;font-weight:600;border:1px dashed #B5B9BE;background:transparent;border-radius:9px;padding:5px 10px;cursor:pointer;color:var(--ink2)}
+.btn.ghost{border:0;color:var(--mut);font-size:16px;padding:3px 6px}
+.tog{font:inherit;font-size:12.5px;font-weight:700;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:9px;padding:5px 12px;cursor:pointer}
+.tog.on{background:var(--red);border-color:var(--red);color:#fff}
+.bppt{font:inherit;font-size:13px;font-weight:700;border:0;background:var(--ink);color:#fff;border-radius:9px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.bppt:hover{background:#000}.bppt:disabled{opacity:.6;cursor:wait}
+.bppt svg{width:15px;height:15px;display:inline}
+.pmsg{font-size:12px;color:var(--mut);margin-right:10px}
+.stamp .d1{display:none;margin-top:2px;font-size:11.5px;color:#FFB4AE;font-weight:600}.stamp .d1.on{display:block}
+.sec{padding:34px 0 8px}
+.sec+.sec{border-top:1px solid var(--line)}
+.sh{display:flex;justify-content:space-between;align-items:baseline;gap:6px 16px;flex-wrap:wrap;margin-bottom:18px}
+.sh h2{margin:0;font-size:21px;font-weight:800;letter-spacing:-.02em}
+.sh .s{color:var(--mut);font-size:13px}
+.blk{margin-top:26px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12.5px;color:var(--ink2);align-items:center}
+.legend i{display:inline-block;width:12px;height:12px;border:1px solid #000;margin-right:6px;vertical-align:-2px}
+.legend .gl{font-weight:700;color:var(--ink)}
+.cmp{display:grid;gap:28px}
+.cmp .ttl{font-weight:700;font-size:13.5px;margin-bottom:4px}.cmp .ttl span{color:var(--mut);font-weight:500}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{font-family:inherit}
+table.t{width:100%;border-collapse:collapse;font-size:13.5px}
+.t th{color:var(--mut);font-weight:600;font-size:12.5px;text-align:right;padding:8px 14px;border-bottom:2px solid var(--ink);white-space:nowrap}
+.t th:first-child,.t td:first-child{text-align:left}
+.t th small.du{display:block;font-size:11.5px;font-weight:500;color:var(--mut);margin-top:2px}
+.t td{padding:9px 14px;text-align:right;border-bottom:1px solid #fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t td small{color:var(--mut);font-weight:500}
+.t tr td:first-child{font-weight:700}
+.t .r-proc td{background:var(--t-proc)}.t .r-exp td{background:var(--t-exp)}.t .r-tr td{background:var(--t-tr);color:#0F4FA8}
+.t .r-ent td{background:var(--t-ent)}.t .r-ins td{background:#FCEDEC;color:#B3221A}.t .r-bx td{background:var(--t-bx);color:#1E7A36}
+.t .lv1 td:first-child{padding-left:26px}.t .lv2 td:first-child{padding-left:40px}.t .lv3 td:first-child{padding-left:54px}
+.t .sub td:first-child{font-weight:500}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
+.card{--c:var(--ink2);background:var(--soft);border-radius:14px;padding:16px 14px}
+.card .k{font-size:12.5px;color:var(--ink2);font-weight:600;display:flex;align-items:center;gap:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .k::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.card .v{font-size:clamp(24px,2.6vw,30px);font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;font-variant-numeric:tabular-nums;line-height:1.15}
+.card .v small{display:block;font-size:12.5px;font-weight:500;color:var(--mut);letter-spacing:0;margin-top:2px}
+.card .chain{font-size:17px;font-weight:800;margin:8px 0 4px;font-variant-numeric:tabular-nums}
+.card .chain em{font-style:normal;color:var(--mut);font-weight:500;margin:0 6px}
+.card .pp{font-size:12px;color:var(--mut);display:flex;gap:4px 12px;flex-wrap:wrap}
+.c-ink{--c:var(--ink)}.c-red{--c:var(--red)}.c-blu{--c:var(--blu)}.c-yel{--c:var(--yel)}.c-grn{--c:var(--grn)}.c-pink{--c:var(--red)}
+.c-grn .v{color:#1E7A36}.c-pink .v,.c-red .v{color:#B3221A}
+.jrow{margin:0 0 20px}.jrow .h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:6px}.jrow .h b{font-size:14px}.jrow .h span{color:var(--mut);font-size:13px}
+.jbar{display:flex;height:36px;border-radius:8px;overflow:hidden;background:var(--soft)}
+.jbar div{display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden}
+.jrow .f{font-size:12px;color:var(--mut);margin-top:5px}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:#fff;border-radius:8px;padding:8px 10px;font-size:12px;display:none;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#tip b{display:block;margin-bottom:3px}
+.foot{font-size:12.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:18px;margin-top:26px}
+details.q summary{cursor:pointer;font-weight:700;color:var(--ink2)}
+.q table{border-collapse:collapse;margin-top:8px;font-size:12.5px}.q td{padding:4px 14px 4px 0;border-bottom:1px solid var(--line)}.q td+td{text-align:right;font-weight:700}
+@media (max-width:720px){main{padding:0 16px 32px}.filters{margin:0 -16px;padding:12px 16px;position:static}.top .in{padding:16px}.top h1{font-size:22px}.sec{padding-top:26px}}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <div><h1>Painel Operação Postal Gow</h1><p>Acompanhamento da jornada do pedido</p></div>
+  <div class="stamp"><span class="dot"></span><div><small>Última atualização</small><b id="stamp">–</b><span class="d1" id="stampD1"></span></div></div>
+</div></div>
+
+<main>
+<div class="filters"><div class="fgrid">
+  <div class="fgrp"><span class="fl">Item</span><div class="seg" id="fItem"></div></div>
+  <div class="fgrp"><span class="fl" title="Pela data de entrada da OS">Períodos</span><div class="pers" id="fPer"></div></div>
+  <div class="fgrp"><button class="tog" id="fD1" aria-pressed="false" title="Ver o painel até ontem, sem as OS do dia da atualização">D-1</button></div>
+</div></div>
+
+<!-- JORNADA DO PEDIDO: indicadores + barras -->
+<section class="sec">
+  <div class="sh"><h2>Jornada do pedido</h2><div><span class="pmsg" id="pMsg"></span><button class="bppt" id="bPpt" title="Baixar o painel em PowerPoint com os filtros selecionados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>Baixar PowerPoint</button></div></div>
+  <div class="cards" id="cJor"></div>
+  <div class="blk">
+    <div class="sh" style="margin-bottom:12px"><div class="s">% sobre as expedidas de cada período</div></div>
+    <div id="jor"></div>
+    <div class="legend"><span><i style="background:var(--blu)"></i>Em trânsito</span><span class="gl">Entregues:</span><span><i style="background:var(--fora)"></i>Fora do prazo</span><span><i style="background:var(--dentro)"></i>Dentro do prazo</span><span><i style="background:var(--red)"></i>Insucessos na entrega</span></div>
+  </div>
+</section>
+
+<!-- EVOLUÇÃO: indicadores + gráficos comparativos -->
+<section class="sec">
+  <div class="sh"><h2>Evolução entre períodos</h2><div class="s">Gráficos na mesma escala · valores absolutos</div></div>
+  <div class="cards" id="cEvo"></div>
+  <div class="blk">
+    <div class="cmp" id="cmp"></div>
+    <div class="legend" style="margin-top:14px">
+      <span><i style="background:var(--rec)"></i>Recebidas</span><span><i style="background:var(--yel)"></i>Expedição</span>
+      <span><i style="background:var(--blu)"></i>Em trânsito</span><span class="gl">Entregues:</span>
+      <span><i style="background:var(--fora)"></i>Fora do prazo</span><span><i style="background:var(--dentro)"></i>Dentro do prazo</span>
+      <span><i style="background:var(--grn)"></i>Baixa de OS</span>
+    </div>
+  </div>
+</section>
+
+<!-- TABELA -->
+<section class="sec">
+  <div class="sh"><h2>Resumo por etapa</h2><div class="s">% de cada etapa sobre a etapa anterior · Em trânsito + Entregues + Insucessos = 100% das expedidas · dias úteis de segunda a sábado, sem feriados</div></div>
+  <div style="overflow-x:auto"><table class="t" id="tab"></table></div>
+</section>
+
+<!-- NIVELAMENTO -->
+<section class="sec">
+  <div class="sh"><h2>Nivelamento diário</h2><div class="s">OS que entraram, foram entregues e tiveram baixa em cada dia</div></div>
+  <div>
+    <div id="niv" style="overflow-x:auto"></div>
+    <div class="legend" style="margin-top:10px"><span><i style="background:var(--fora)"></i>Entraram no dia</span><span><i style="background:var(--dentro)"></i>Entregues no dia</span><span><i style="background:var(--grn)"></i>Baixa de OS no dia</span><span style="color:var(--mut)">Faixas de fundo = períodos selecionados</span></div>
+  </div>
+</section>
+
+<!-- FORA DO PRAZO -->
+<section class="sec">
+  <div class="sh"><h2>OS em trânsito fora do prazo</h2><div class="s" id="agS"></div></div>
+  <div id="ag"></div>
+  <div class="legend" id="agF" style="margin-top:10px;color:var(--mut)"></div>
+</section>
+
+<div class="foot">
+  <details class="q"><summary>Qualidade dos dados desta versão</summary><div id="qual"></div></details>
+</div>
+</main>
+<div id="tip"></div>
+
+<script src="dados/dados.js"></script>
+<script>
+(function(){
+const DAD=window.DADOS||{}, CFG=window.CONFIG||{periodos:[],itens_ordem:[]};
+const VERS=Object.keys(DAD).sort(), F=DAD[VERS[0]]?DAD[VERS[0]].campos:[];
+const $=id=>document.getElementById(id);
+const nf=n=>Math.round(n).toLocaleString('pt-BR');
+const pc=(a,b)=>b?a/b*100:0, p1=v=>v.toFixed(1).replace('.',',')+'%', d2=v=>v.toFixed(2).replace('.',',');
+const dm=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
+const ts=t=>dm(t)+'/'+t.slice(0,4)+' às '+t.slice(11,13)+'h'+t.slice(14,16);
+const LET='ABC';
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+let S={ver:VERS[VERS.length-1], item:'Todos', per:store.get('dth_per')||CFG.periodos.map(p=>({...p}))};
+if(!S.per.length) S.per=CFG.periodos.map(p=>({...p}));
+// Se o padrão do config.json mudou, todos passam a ver o novo padrão
+{const pad=JSON.stringify(CFG.periodos);if(store.get('dth_per_pad')!==pad){S.per=CFG.periodos.map(p=>({...p}));store.set('dth_per_pad',pad);store.set('dth_per',S.per)}}
+S.d1=store.get('dth_d1')===true;
+
+/* ---------- agregação ---------- */
+const D=()=>DAD[S.ver];
+const itensSel=()=>{const d=D();return S.item==='Todos'?d.itens:d.itens.filter(i=>i===S.item)};
+const addD=(s,n)=>{const d=new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const corte=()=>addD(D().gerado_em.slice(0,10),-1);
+const fimP=p=>{let f=p.fim||D().ultima_entrada;if(S.d1&&f>corte())f=corte();return f};
+function agg(ini,fim){
+  const o={};F.forEach(c=>o[c]=0);
+  itensSel().forEach(it=>{const C=D().coh[it]||{};for(const dia in C){if(dia>=ini&&dia<=fim)C[dia].forEach((v,i)=>o[F[i]]+=v)}});
+  o.el=o.a+o.i+o.pe;o.pm=o.pzn?o.pzs/o.pzn:0;return o;
+}
+const periods=()=>S.per.map((p,i)=>({...p,nome:LET[i],fim:fimP(p),g:agg(p.ini,fimP(p))}));
+const totRange=P=>({ini:P.reduce((m,p)=>p.ini<m?p.ini:m,'9999'),fim:P.reduce((m,p)=>p.fim>m?p.fim:m,'0000')});
+function aggTot(P){const o={};F.forEach(c=>o[c]=0);P.forEach(p=>F.forEach(c=>o[c]+=p.g[c]));o.el=o.a+o.i+o.pe;o.pm=o.pzn?o.pzs/o.pzn:0;return o}
+const lbl=p=>dm(p.ini)+' a '+dm(p.fim);
+
+/* ---------- filtros ---------- */
+function drawFilters(){
+  const d=D(),it=['Todos',...CFG.itens_ordem];
+  $('fItem').innerHTML=it.map(x=>{const has=x==='Todos'||d.itens.includes(x);return `<button data-i="${x}" class="${S.item===x?'on':''}" ${has?'':'disabled title="Sem dados nesta base"'}>${x==='Todos'?'Todos':(x==='Controle remoto'?'Cont. Remoto':x)}</button>`}).join('');
+  $('fItem').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.item=b.dataset.i;render()});
+  $('fPer').innerHTML=S.per.map((p,i)=>`<div class="per"><span class="tag">${LET[i]}</span><input type="date" data-i="${i}" data-k="ini" value="${p.ini}"><span style="color:var(--mut)">a</span><input type="date" data-i="${i}" data-k="fim" value="${p.fim||''}" title="Vazio = até a última entrada">${S.per.length>1?`<button class="x" data-r="${i}" title="Remover">×</button>`:''}</div>`).join('')
+   +(S.per.length<3?`<button class="btn" id="addP" title="Adicionar período">+ Período</button>`:'')+`<button class="btn ghost" id="rstP" title="Restaurar períodos padrão" aria-label="Restaurar períodos padrão">↺</button>`;
+  $('fPer').querySelectorAll('input').forEach(n=>n.onchange=()=>{S.per[n.dataset.i][n.dataset.k]=n.value||null;save()});
+  $('fPer').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{S.per.splice(+b.dataset.r,1);save()});
+  if($('addP'))$('addP').onclick=()=>{const l=S.per[S.per.length-1];const nx=new Date((l.fim||D().ultima_entrada)+'T12:00');nx.setDate(nx.getDate()+1);const s=nx.toISOString().slice(0,10);S.per.push({ini:s>D().ultima_entrada?D().ultima_entrada:s,fim:null});save()};
+  $('rstP').onclick=()=>{S.per=CFG.periodos.map(p=>({...p}));save()};
+  $('fD1').classList.toggle('on',S.d1);$('fD1').setAttribute('aria-pressed',S.d1);
+  $('fD1').onclick=()=>{S.d1=!S.d1;store.set('dth_d1',S.d1);render()};
+}
+function save(){store.set('dth_per',S.per);render()}
+
+/* ---------- gráficos comparativos ---------- */
+function drawCmp(P){
+  const mx=Math.max(...P.map(p=>p.g.r),1)*1.12, W=380,H=250,top=22,bot=34,ch=H-top-bot,bw=46,gap=(W-5*bw)/6;
+  const y=v=>top+ch-v/mx*ch, hh=v=>v/mx*ch;
+  $('cmp').style.gridTemplateColumns=`repeat(auto-fit,minmax(min(${P.length>2?260:320}px,100%),1fr))`;
+  $('cmp').innerHTML=P.map(p=>{const g=p.g;let s='';
+    const cols=[['Receb.',[[g.r,'var(--rec)','#333']]],['Exped.',[[g.h,'var(--yel)','#333']]],['Trânsito',[[g.p,'var(--blu)','#fff']]],['Entreg.',[[g.nf,'var(--fora)','#333'],[g.nd,'var(--dentro)','#fff']]],['Baixa de OS',[[g.a,'var(--grn)','#fff']]]];
+    cols.forEach(([n,parts],i)=>{const x=gap+i*(bw+gap);let acc=0;
+      parts.forEach(([v,c,tc])=>{const yy=y(acc+v);s+=`<rect x="${x}" y="${yy}" width="${bw}" height="${Math.max(hh(v),0)}" fill="${c}" rx="2"/>`;if(hh(v)>16)s+=`<text x="${x+bw/2}" y="${yy+hh(v)/2+4}" text-anchor="middle" font-size="10.5" fill="${tc}">${nf(v)}</text>`;acc+=v});
+      s+=`<text x="${x+bw/2}" y="${y(acc)-6}" text-anchor="middle" font-size="12" font-weight="800" fill="#1A1A1A">${nf(acc)}</text>`;
+      s+=`<text x="${x+bw/2}" y="${H-bot+16}" text-anchor="middle" font-size="11" fill="#6E737A">${n}</text>`;});
+    s+=`<line x1="0" x2="${W}" y1="${top+ch}" y2="${top+ch}" stroke="#C9CDD2"/>`;
+    return `<div><div class="ttl">Período ${p.nome} · ${lbl(p)} <span>· ${nf(g.r)} recebidas</span></div><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Fluxo do período ${p.nome}">${s}</svg></div>`}).join('');
+}
+
+/* ---------- tabela ---------- */
+function drawTab(P,T){
+  const du=P.map(p=>duPer(p.ini,p.fim)),cs=[...P.map((p,i)=>({h:`${p.nome} · ${lbl(p)}<small class="du">${duTxt(du[i])}</small>`,g:p.g})),{h:`Total<small class="du">${duTxt(du.reduce((a,b)=>a+b,0))}</small>`,g:T}];
+  const R=[['Recebidas','',g=>[g.r]],['Em processamento','r-proc lv1',g=>[g.c]],['Expedidas','r-exp lv1',g=>[g.h,pc(g.h,g.r)]],['Em trânsito','r-tr lv2',g=>[g.p,pc(g.p,g.h)]],['Entregues','r-ent lv2',g=>[g.k,pc(g.k,g.h)]],['dentro do prazo','r-ent lv3 sub',g=>[g.nd,pc(g.nd,g.k)]],['Baixa de OS','r-bx lv3',g=>[g.a,pc(g.a,g.k)]],['Insucessos','r-ins lv2',g=>[g.s,pc(g.s,g.h)]]];
+  $('tab').innerHTML=`<tr><th>Etapa</th>${cs.map(c=>`<th>${c.h}</th>`).join('')}</tr>`+R.map(([n,cl,fn])=>`<tr class="${cl}"><td>${n}</td>${cs.map(c=>{const [v,q]=fn(c.g);return `<td><b>${nf(v)}</b>${q!==undefined?` <small>· ${p1(q)}</small>`:''}</td>`}).join('')}</tr>`).join('');
+}
+
+/* ---------- cards ---------- */
+function drawCards(P,T){
+  const E=[['Insucessos na entrega','c-red',g=>pc(g.s,g.h),p1],['Entregue no prazo','c-blu',g=>pc(g.nd,g.k),p1],['Prazo médio de entrega','c-yel',g=>g.pm,v=>d2(v)+' du'],['Baixa de OS','c-grn',g=>pc(g.a,g.k),p1]];
+  $('cEvo').innerHTML=E.map(([n,c,fn,fmt])=>`<div class="card ${c}"><div class="k">${n}</div><div class="chain">${P.map(p=>fmt(fn(p.g))).join('<em>→</em>')}</div><div class="pp">${P.map(p=>`<span>${p.nome}: ${fmt(fn(p.g))}</span>`).join('')}</div></div>`).join('');
+  const pp=fn=>`<div class="pp" style="margin-top:6px">${P.map(p=>`<span>${p.nome}: ${fn(p.g)}</span>`).join('')}</div>`;
+  const J=[['Entraram','',nf(T.r),lbl(totRange(P)),g=>nf(g.r)],['Expedidas','c-yel',nf(T.h),p1(pc(T.h,T.r))+' das entradas',g=>nf(g.h)],['Em trânsito','c-blu',nf(T.p),p1(pc(T.p,T.h))+' das expedidas',g=>nf(g.p)],['Entregues','c-ink',nf(T.k),p1(pc(T.k,T.h))+' das expedidas',g=>nf(g.k)],['Baixa de OS','c-grn',nf(T.a),p1(pc(T.a,T.k))+' das entregues',g=>nf(g.a)],['Insucessos na entrega','c-red',nf(T.s),p1(pc(T.s,T.h))+' das expedidas',g=>nf(g.s)]];
+  $('cJor').innerHTML=J.map(([n,c,v,sm,fn])=>`<div class="card ${c}"><div class="k">${n}</div><div class="v">${v}<small>${sm}</small></div>${pp(fn)}</div>`).join('');
+}
+
+/* ---------- jornada ---------- */
+function drawJor(P,T){
+  const rows=[{n:'Consolidado',l:lbl(totRange(P)),g:T},...P.map(p=>({n:'Período '+p.nome,l:lbl(p),g:p.g}))];
+  $('jor').innerHTML=rows.map(r=>{const g=r.g,sg=[[g.p,'var(--blu)','#fff'],[g.nf,'var(--fora)','#1A1A1A'],[g.nd,'var(--dentro)','#fff'],[g.s,'var(--red)','#fff']];
+    return `<div class="jrow"><div class="h"><b>${r.n} · ${r.l}</b><span>${nf(g.h)} expedidas</span></div><div class="jbar">${sg.map(([v,c,tc])=>{const w=pc(v,g.h);return `<div style="width:${w}%;background:${c};color:${tc}" title="${nf(v)} · ${p1(w)}">${w>=4?p1(w):''}</div>`}).join('')}</div><div class="f">Em trânsito ${nf(g.p)} &nbsp;|&nbsp; Entregues fora ${nf(g.nf)} · no prazo ${nf(g.nd)} &nbsp;|&nbsp; Insucessos ${nf(g.s)}</div></div>`}).join('');
+}
+
+/* ---------- nivelamento ---------- */
+function drawNiv(P,T){
+  const R=totRange(P),last0=Object.keys(D().ser).reduce((m,it)=>{const k=Object.keys(D().ser[it]).sort();return k.length&&k[k.length-1]>m?k[k.length-1]:m},R.fim),last=S.d1&&last0>corte()?corte():last0;
+  const days=[];for(let d=new Date(R.ini+'T12:00');d.toISOString().slice(0,10)<=last;d.setDate(d.getDate()+1))days.push(d.toISOString().slice(0,10));
+  const V=days.map(dd=>{const o=[0,0,0];itensSel().forEach(it=>{const x=(D().ser[it]||{})[dd];if(x)x.forEach((v,i)=>o[i]+=v)});return o});
+  const mx=Math.max(...V.flat(),1)*1.1,L=46,top=24,bot=40,H=330,slot=Math.max(26,Math.min(34,1100/days.length)),W=L+days.length*slot+8,ch=H-top-bot,bw=(slot-6)/3;
+  const y=v=>top+ch-v/mx*ch;let s='';
+  P.forEach((p,i)=>{const a=days.indexOf(p.ini),b=days.indexOf(p.fim);if(a<0)return;const bb=b<0?days.length-1:b;s+=`<rect x="${L+a*slot}" y="${top-18}" width="${(bb-a+1)*slot}" height="${ch+18}" fill="${i%2?'#F3F6FB':'#FAFAFA'}"/><text x="${L+a*slot+6}" y="${top-6}" font-size="11" font-weight="700" fill="#6E737A">Período ${p.nome}</text>`});
+  const st=Math.pow(10,Math.floor(Math.log10(mx/4)));const step=[1,2,2.5,5,10].map(k=>k*st).find(k=>mx/k<=5);
+  for(let v=0;v<=mx;v+=step)s+=`<line x1="${L}" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#E7E9EC"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="#6E737A">${nf(v)}</text>`;
+  const cols=['var(--fora)','var(--dentro)','var(--grn)'];
+  days.forEach((dd,i)=>{const x=L+i*slot+3;V[i].forEach((v,j)=>s+=`<rect x="${x+j*bw}" y="${y(v)}" width="${bw-0.6}" height="${top+ch-y(v)}" fill="${cols[j]}"/>`);
+    s+=`<text transform="translate(${x+slot/2-3},${H-bot+12}) rotate(-45)" text-anchor="end" font-size="10" fill="#6E737A">${dm(dd)}</text>`;
+    s+=`<rect class="hit" data-i="${i}" x="${L+i*slot}" y="${top}" width="${slot}" height="${ch}" fill="transparent"/>`});
+  s+=`<line x1="${L}" x2="${W}" y1="${top+ch}" y2="${top+ch}" stroke="#C9CDD2"/>`;
+  $('niv').innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(W,900)}px" role="img" aria-label="Nivelamento diário">${s}</svg>`;
+  const tip=$('tip');$('niv').querySelectorAll('.hit').forEach(r=>{r.onmousemove=e=>{const i=+r.dataset.i,v=V[i];tip.innerHTML=`<b>${dm(days[i])}${days[i]===D().gerado_em.slice(0,10)?' (parcial, dia da atualização)':''}</b>Entraram: ${nf(v[0])}<br>Entregues: ${nf(v[1])}<br>Baixa de OS: ${nf(v[2])}`;tip.style.display='block';tip.style.left=Math.min(e.clientX+14,innerWidth-170)+'px';tip.style.top=e.clientY+14+'px'};r.onmouseleave=()=>tip.style.display='none'});
+
+}
+
+/* ---------- aging fora do prazo ---------- */
+// Dias úteis da operação Postal Gow: segunda a sábado, sem feriados nacionais (lista abaixo + config.json → "feriados")
+const FERIADOS=new Set(['2026-10-12','2026-11-02','2026-11-15','2026-11-20','2026-12-25','2027-01-01','2027-03-26','2027-04-21','2027-05-01','2027-09-07','2027-10-12','2027-11-02','2027-11-15','2027-11-20','2027-12-25',...(CFG.feriados||[])]);
+const ehDU=s=>new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)).getDay()!==0&&!FERIADOS.has(s);
+function busdays(a,b){let n=0;for(let d=a;d<b;d=addD(d,1))if(ehDU(d))n++;return n} // dias úteis entre a entrada e a data de referência
+const duTxt=n=>n+(n===1?' dia útil':' dias úteis');
+const duPer=(a,b)=>{let n=0;for(let d=a;d<=b;d=addD(d,1))if(ehDU(d))n++;return n}; // dias úteis do período (início e fim inclusive)
+function aging(P){const ref=S.d1?corte():D().gerado_em.slice(0,10),R=totRange(P),b=[0,0,0,0,0];
+  itensSel().forEach(it=>{const C=D().coh[it]||{},im=F.indexOf('mrf');for(const dia in C){const v=C[dia][im];if(!v||dia<R.ini||dia>R.fim)continue;const n=busdays(dia,ref);b[n<=2?0:n<=5?1:n<=10?2:n<=15?3:4]+=v}});
+  const n=b.reduce((x,y)=>x+y,0);return {b,n,s6:b[2]+b[3]+b[4],ref}}
+function drawAg(P){const A=aging(P),lab=['0–2 du','3–5 du','6–10 du','11–15 du','Mais de 15 du'],cl=['var(--ag1)','var(--ag2)','var(--ag3)','var(--ag4)','var(--ag5)'];
+  const W=1000,H=210,top=34,bot=30,ch=H-top-bot,mx=Math.max(...A.b,1),bw=150,gap=(W-5*bw)/6;let s='';
+  A.b.forEach((v,i)=>{const x=gap+i*(bw+gap),h=v/mx*ch,yy=top+ch-h;s+=`<rect x="${x}" y="${yy}" width="${bw}" height="${Math.max(h,2)}" fill="${cl[i]}" rx="4"/><text x="${x+bw/2-4}" y="${yy-9}" text-anchor="end" font-size="15" font-weight="800" fill="#1A1A1A">${nf(v)}</text><text x="${x+bw/2+2}" y="${yy-9}" font-size="11.5" fill="#6E737A">${p1(pc(v,A.n))}</text><text x="${x+bw/2}" y="${H-8}" text-anchor="middle" font-size="12" fill="#4A4A4A">${lab[i]}</text>`});
+  s+=`<line x1="0" x2="${W}" y1="${top+ch}" y2="${top+ch}" stroke="#C9CDD2"/>`;
+  $('ag').innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Aging das OS fora do prazo">${s}</svg>`;
+  $('agS').textContent=`Dias úteis (seg–sáb) desde a entrada · ${nf(A.n)} OS fora do prazo (prazo MR)`;
+  $('agF').innerHTML=`<span><b style="color:var(--ink)">${nf(A.s6)} OS</b> entraram há 6 ou mais dias úteis e ainda não foram entregues (${p1(pc(A.s6,A.n))} dos fora do prazo). Contagem de segunda a sábado, sem feriados, da data de entrada até ${dm(A.ref)}.</span>`;
+}
+
+/* ---------- qualidade ---------- */
+function drawQ(){const q={};itensSel().forEach(it=>{const x=D().q[it]||{};for(const k in x)q[k]=(q[k]||0)+x[k]});
+  const L=[['OS sem data de expedição em trânsito/insucesso (tratadas como expedidas)','sem_exp_transito_insucesso'],['OS entregues sem data de expedição (tratadas como expedidas)','entregues_sem_exp'],['OS com ativação anterior à entrega','ativ_antes_entrega'],['OS reemitidas (-X)','reemitidas'],['OS duplicadas','duplicadas'],['Trânsito fora do prazo – critério MR','mr_fora'],['Trânsito fora do prazo – classificação contratual','contratual_fora']];
+  $('qual').innerHTML=`<table>${L.map(([n,k])=>`<tr><td>${n}</td><td>${nf(q[k]||0)}</td></tr>`).join('')}</table>`}
+
+/* ---------- PowerPoint (3 slides, modelo da apresentação) ---------- */
+const PPT_SRC=['lib/pptxgen.bundle.js','https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js','https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js'];
+function loadPptx(){return new Promise((res,rej)=>{if(window.PptxGenJS)return res();let i=0;
+  const next=()=>{if(i>=PPT_SRC.length)return rej(new Error('Não foi possível carregar o gerador de PowerPoint.'));
+    const sc=document.createElement('script');sc.src=PPT_SRC[i++];sc.onload=()=>window.PptxGenJS?res():next();sc.onerror=()=>{sc.remove();next()};document.head.appendChild(sc)};next()})}
+const PW=13.333,PX=0.4,PWD=PW-0.8,FONT='Arial';
+const CL={ink:'1A1A1A',ink2:'4A4A4A',mut:'6E737A',line:'C9CDD2',soft:'F6F7F9',red:'DA291C',yel:'F2B300',blu:'1F6FD6',grn:'2E9E48',rec:'E3E3E3',fora:'B8B8B8',dentro:'4A4A4A'};
+function pCab(px,s,tit,P){
+  s.background={color:'FFFFFF'};
+  s.addShape(px.ShapeType.rect,{x:0,y:0,w:PW,h:0.82,fill:{color:CL.ink},line:{color:CL.ink}});
+  s.addShape(px.ShapeType.rect,{x:0,y:0.82,w:PW,h:0.06,fill:{color:CL.red},line:{color:CL.red}});
+  s.addText(tit,{x:PX,y:0.1,w:8.6,h:0.62,fontFace:FONT,fontSize:24,bold:true,color:'FFFFFF',margin:0,valign:'middle'});
+  s.addText([{text:'Última atualização',options:{fontSize:9,color:'B9BDC3',breakLine:true}},{text:ts(D().gerado_em)+(S.d1?'  ·  Visão D-1':''),options:{fontSize:13,bold:true,color:'FFFFFF'}}],
+    {x:8.8,y:0.1,w:PW-8.8-PX,h:0.62,fontFace:FONT,align:'right',valign:'middle',margin:0});
+  const per=P.map(p=>`${p.nome} ${lbl(p)}`).join('  ·  ');
+  s.addText(`Painel Operação Postal Gow  |  Item: ${S.item==='Todos'?'Todos':S.item}  |  Períodos (data de entrada da OS): ${per}${S.d1?'  |  Sem as OS do dia da atualização':''}`,
+    {x:PX,y:0.96,w:PWD,h:0.28,fontFace:FONT,fontSize:10,color:CL.mut,margin:0});
+}
+function pCards(px,s,arr,y,h){
+  const g=0.14,w=(PWD-g*(arr.length-1))/arr.length;
+  arr.forEach((o,i)=>{const x=PX+i*(w+g);
+    s.addShape(px.ShapeType.roundRect,{x,y,w,h,fill:{color:o.bg||CL.soft},line:{color:o.bg||CL.soft},rectRadius:0.08});
+    s.addShape(px.ShapeType.ellipse,{x:x+0.15,y:y+0.19,w:0.11,h:0.11,fill:{color:o.c||CL.ink2},line:{color:o.c||CL.ink2}});
+    s.addText(o.k,{x:x+0.32,y:y+0.09,w:w-0.4,h:0.3,fontFace:FONT,fontSize:10.5,bold:true,color:CL.ink2,margin:0,valign:'middle'});
+    s.addText(o.v,{x:x+0.15,y:y+0.42,w:w-0.25,h:0.42,fontFace:FONT,fontSize:o.vs||22,bold:true,color:o.vc||CL.ink,margin:0,valign:'middle',fit:'shrink'});
+    if(o.sub)s.addText(o.sub,{x:x+0.15,y:y+0.85,w:w-0.25,h:0.22,fontFace:FONT,fontSize:9,color:CL.mut,margin:0});
+    if(o.pp)s.addText(o.pp,{x:x+0.15,y:y+h-0.3,w:w-0.25,h:0.22,fontFace:FONT,fontSize:9,color:CL.mut,margin:0});
+  });
+}
+function pLeg(px,s,items,x,y){ // items: {t,c} ou {t,b:true} (rótulo em negrito)
+  let cx=x;items.forEach(o=>{const tw=0.07*o.t.length+0.12;
+    if(o.b){s.addText(o.t,{x:cx,y,w:tw,h:0.22,fontFace:FONT,fontSize:10,bold:true,color:CL.ink,margin:0,valign:'middle'});cx+=tw+0.05;return}
+    s.addShape(px.ShapeType.rect,{x:cx,y:y+0.04,w:0.14,h:0.14,fill:{color:o.c},line:{color:'000000',width:0.75}});
+    s.addText(o.t,{x:cx+0.2,y,w:tw,h:0.22,fontFace:FONT,fontSize:10,color:CL.ink2,margin:0,valign:'middle'});cx+=0.2+tw+0.18});
+}
+function pCols(px,s,g,x,y,w,h,mx){ // colunas do fluxo de um período (formas)
+  const cols=[['Receb.',[[g.r,CL.rec,'333333']]],['Exped.',[[g.h,CL.yel,'333333']]],['Trânsito',[[g.p,CL.blu,'FFFFFF']]],['Entreg.',[[g.nf,CL.fora,'333333'],[g.nd,CL.dentro,'FFFFFF']]],['Baixa de OS',[[g.a,CL.grn,'FFFFFF']]]];
+  const top=0.3,bot=0.3,ch=h-top-bot,bw=Math.min(0.62,w/5*0.66),gap=(w-5*bw)/6,base=y+top+ch;
+  cols.forEach(([nm,parts],i)=>{const bx=x+gap+i*(bw+gap);let acc=0,tot=0;
+    parts.forEach(([v,c,tc])=>{const hh=v/mx*ch;tot+=v;
+      if(hh>0.004)s.addShape(px.ShapeType.rect,{x:bx,y:base-acc-hh,w:bw,h:hh,fill:{color:c},line:{color:c}});
+      if(parts.length>1&&hh>0.24)s.addText(nf(v),{x:bx-0.1,y:base-acc-hh,w:bw+0.2,h:hh,fontFace:FONT,fontSize:8,color:tc,align:'center',valign:'middle',margin:0});
+      acc+=hh});
+    s.addText(nf(tot),{x:bx-0.3,y:base-acc-0.26,w:bw+0.6,h:0.24,fontFace:FONT,fontSize:9.5,bold:true,color:CL.ink,align:'center',margin:0});
+    s.addText(nm,{x:bx-0.3,y:base+0.04,w:bw+0.6,h:0.22,fontFace:FONT,fontSize:9,color:CL.mut,align:'center',margin:0})});
+  s.addShape(px.ShapeType.line,{x,y:base,w,h:0,line:{color:CL.line,width:0.75}});
+}
+function slideFluxo(px,P,T){
+  const s=px.addSlide();pCab(px,s,'Evolução do fluxo',P);
+  const E=[['Insucessos na entrega',CL.red,g=>pc(g.s,g.h),p1],['Entregue no prazo',CL.blu,g=>pc(g.nd,g.k),p1],['Prazo médio de entrega',CL.yel,g=>g.pm,v=>d2(v)+' du'],['Baixa de OS',CL.grn,g=>pc(g.a,g.k),p1]];
+  pCards(px,s,E.map(([k,c,fn,fmt])=>({k,c,v:P.map(p=>fmt(fn(p.g))).join('  →  '),vs:P.length>2?16:19,pp:P.map(p=>`${p.nome}: ${fmt(fn(p.g))}`).join('   ')})),1.38,1.12);
+  // gráficos por período (mesma escala)
+  const cx=PX,cw=7.75,y0=2.72,n=P.length,g=0.18,w=(cw-g*(n-1))/n,mx=Math.max(...P.map(p=>p.g.r),1)*1.1;
+  P.forEach((p,i)=>{const x=cx+i*(w+g);
+    s.addText([{text:`Período ${p.nome} · ${lbl(p)}`,options:{bold:true,color:CL.ink}},{text:`  ${nf(p.g.r)} recebidas`,options:{color:CL.mut}}],{x,y:y0,w,h:0.26,fontFace:FONT,fontSize:10,margin:0});
+    pCols(px,s,p.g,x,y0+0.3,w,3.55,mx)});
+  pLeg(px,s,[{t:'Recebidas',c:CL.rec},{t:'Expedição',c:CL.yel},{t:'Em trânsito',c:CL.blu},{t:'Baixa de OS',c:CL.grn}],cx,6.72);
+  pLeg(px,s,[{t:'Entregues:',b:true},{t:'Fora do prazo',c:CL.fora},{t:'Dentro do prazo',c:CL.dentro}],cx,7.0);
+  // tabela por etapa
+  const du=P.map(p=>duPer(p.ini,p.fim)),cs=[...P.map((p,i)=>({h:`${p.nome}\n${lbl(p)}\n${duTxt(du[i])}`,g:p.g})),{h:`Total\n\n${duTxt(du.reduce((a,b)=>a+b,0))}`,g:T}];
+  const RW=[['Recebidas',null,g=>[g.r]],['Em processamento','FCE6D8',g=>[g.c]],['Expedidas','FDF0C4',g=>[g.h,pc(g.h,g.r)]],['Em trânsito','EAF2FD',g=>[g.p,pc(g.p,g.h)]],['Entregues','F3F3F3',g=>[g.k,pc(g.k,g.h)]],['   dentro do prazo','F3F3F3',g=>[g.nd,pc(g.nd,g.k)]],['Baixa de OS','E9F6ED',g=>[g.a,pc(g.a,g.k)]],['>>>Insucessos',null,g=>[g.s,pc(g.s,g.h)]]];
+  const hd=[{text:'Etapa',options:{bold:true,color:CL.mut,align:'left'}},...cs.map(c=>({text:c.h,options:{bold:true,color:CL.mut,align:'right'}}))];
+  const rows=[hd,...RW.map(([n,f,fn])=>[{text:n,options:{bold:!n.startsWith(' '),fill:f?{color:f}:undefined,align:'left'}},...cs.map(c=>{const [v,q]=fn(c.g);
+    return {text:[{text:nf(v),options:{bold:true}},...(q!==undefined?[{text:'  '+p1(q),options:{color:CL.mut,fontSize:7.5}}]:[])],options:{fill:f?{color:f}:undefined,align:'right'}}})])];
+  const tw=PW-PX-(cx+cw+0.3),c0=1.25;
+  s.addTable(rows,{x:cx+cw+0.3,y:y0,w:tw,colW:[c0,...cs.map(()=>(tw-c0)/cs.length)],fontFace:FONT,fontSize:8.5,color:CL.ink,margin:[3,4,3,4],
+    border:{type:'solid',pt:0.5,color:'FFFFFF'},rowH:[0.56,...RW.map(()=>0.4)]});
+  s.addShape(px.ShapeType.line,{x:cx+cw+0.3,y:y0+0.56,w:tw,h:0,line:{color:CL.ink,width:1.5}});
+}
+function slideJornada(px,P,T){
+  const s=px.addSlide();pCab(px,s,'Jornada do pedido',P);
+  const pp=fn=>P.map(p=>`${p.nome}: ${fn(p.g)}`).join('   ');
+  pCards(px,s,[
+    {k:'Entraram',c:CL.ink2,v:nf(T.r),sub:lbl(totRange(P)),pp:pp(g=>nf(g.r))},
+    {k:'Expedidas',c:CL.yel,v:nf(T.h),sub:p1(pc(T.h,T.r))+' das entradas',pp:pp(g=>nf(g.h))},
+    {k:'Em trânsito',c:CL.blu,v:nf(T.p),sub:p1(pc(T.p,T.h))+' das expedidas',pp:pp(g=>nf(g.p))},
+    {k:'Entregues',c:CL.ink,v:nf(T.k),sub:p1(pc(T.k,T.h))+' das expedidas',pp:pp(g=>nf(g.k))},
+    {k:'Baixa de OS',c:CL.grn,v:nf(T.a),vc:'1E7A36',bg:'EEF8F1',sub:p1(pc(T.a,T.k))+' das entregues',pp:pp(g=>nf(g.a))},
+    {k:'Insucessos na entrega',c:CL.red,v:nf(T.s),vc:'B3221A',sub:p1(pc(T.s,T.h))+' das expedidas',pp:pp(g=>nf(g.s))}],1.38,1.3);
+  s.addText('% sobre as expedidas de cada período',{x:PX,y:2.82,w:6,h:0.24,fontFace:FONT,fontSize:10,color:CL.mut,margin:0});
+  const rows=[{n:'Consolidado',l:lbl(totRange(P)),g:T},...P.map(p=>({n:'Período '+p.nome,l:lbl(p),g:p.g}))];
+  const rh=Math.min(1.0,3.75/rows.length);
+  rows.forEach((r,i)=>{const y=3.12+i*rh,g=r.g;
+    s.addText([{text:`${r.n} · ${r.l}`,options:{bold:true,color:CL.ink}},{text:`   ${nf(g.h)} expedidas`,options:{color:CL.mut}}],{x:PX,y,w:PWD,h:0.24,fontFace:FONT,fontSize:10.5,margin:0});
+    const by=y+0.27,bh=0.42;let x=PX;
+    s.addShape(px.ShapeType.rect,{x:PX,y:by,w:PWD,h:bh,fill:{color:CL.soft},line:{color:CL.soft}});
+    [[g.p,CL.blu,'FFFFFF'],[g.nf,CL.fora,CL.ink],[g.nd,CL.dentro,'FFFFFF'],[g.s,CL.red,'FFFFFF']].forEach(([v,c,tc])=>{const w=pc(v,g.h)/100*PWD;
+      if(w>0.005)s.addShape(px.ShapeType.rect,{x,y:by,w,h:bh,fill:{color:c},line:{color:c}});
+      if(w>0.5)s.addText(p1(pc(v,g.h)),{x,y:by,w,h:bh,fontFace:FONT,fontSize:10,bold:true,color:tc,align:'center',valign:'middle',margin:0});x+=w});
+    s.addText(`Em trânsito ${nf(g.p)}   |   Entregues fora ${nf(g.nf)} · no prazo ${nf(g.nd)}   |   Insucessos ${nf(g.s)}`,{x:PX,y:by+bh+0.03,w:PWD,h:0.2,fontFace:FONT,fontSize:9,color:CL.mut,margin:0})});
+  pLeg(px,s,[{t:'Em trânsito',c:CL.blu},{t:'Entregues:',b:true},{t:'Fora do prazo',c:CL.fora},{t:'Dentro do prazo',c:CL.dentro},{t:'Insucessos na entrega',c:CL.red}],PX,Math.min(7.05,3.12+rows.length*rh+0.12));
+}
+function slideNiv(px,P,T){
+  const s=px.addSlide();pCab(px,s,'Entradas × concluídas por dia',P);
+  const R=totRange(P),last0=Object.keys(D().ser).reduce((m,it)=>{const k=Object.keys(D().ser[it]).sort();return k.length&&k[k.length-1]>m?k[k.length-1]:m},R.fim),last=S.d1&&last0>corte()?corte():last0;
+  const days=[];for(let d=R.ini;d<=last;d=addD(d,1))days.push(d);
+  const V=days.map(dd=>{const o=[0,0,0];itensSel().forEach(it=>{const x=(D().ser[it]||{})[dd];if(x)x.forEach((v,i)=>o[i]+=v)});return o});
+  s.addText('Nivelamento diário: OS que entraram, foram entregues e tiveram baixa em cada dia',{x:PX,y:1.36,w:PWD,h:0.26,fontFace:FONT,fontSize:12,bold:true,color:CL.ink,margin:0});
+  s.addChart(px.ChartType.bar,[{name:'Entraram no dia',labels:days.map(dm),values:V.map(v=>v[0])},{name:'Entregues no dia',labels:days.map(dm),values:V.map(v=>v[1])},{name:'Baixa de OS no dia',labels:days.map(dm),values:V.map(v=>v[2])}],
+    {x:PX,y:1.65,w:PWD,h:3.05,barDir:'col',barGrouping:'clustered',barGapWidthPct:45,chartColors:[CL.fora,CL.dentro,CL.grn],
+     showLegend:true,legendPos:'t',legendFontSize:10,legendFontFace:FONT,catAxisLabelFontSize:8,catAxisLabelRotate:-45,catAxisLabelFontFace:FONT,
+     valAxisLabelFontSize:8,valAxisLabelFormatCode:'#,##0',valGridLine:{color:'E7E9EC',size:0.5},catGridLine:{style:'none'},catAxisLineShow:true});
+  // aging fora do prazo
+  const A=aging(P),lab=['0–2 du','3–5 du','6–10 du','11–15 du','Mais de 15 du'],cl=['CFE2FA','9CC5F3','4F93E6','1F6FD6','0E3F80'];
+  s.addText([{text:'OS em trânsito fora do prazo (prazo MR)',options:{bold:true,color:CL.ink}},{text:`   ${nf(A.n)} OS · dias úteis (seg–sáb) desde a entrada`,options:{color:CL.mut}}],{x:PX,y:4.92,w:PWD,h:0.26,fontFace:FONT,fontSize:12,margin:0});
+  const x0=PX,w=8.2,y=5.25,h=2.0,ch=h-0.55,mx=Math.max(...A.b,1),bw=1.15,gap=(w-5*bw)/6,base=y+0.3+ch;
+  A.b.forEach((v,i)=>{const x=x0+gap+i*(bw+gap),hh=Math.max(v/mx*ch,0.02);
+    s.addShape(px.ShapeType.rect,{x,y:base-hh,w:bw,h:hh,fill:{color:cl[i]},line:{color:cl[i]}});
+    s.addText([{text:nf(v),options:{bold:true,color:CL.ink,fontSize:11}},{text:'  '+p1(pc(v,A.n)),options:{color:CL.mut,fontSize:8.5}}],{x:x-0.3,y:base-hh-0.27,w:bw+0.6,h:0.25,fontFace:FONT,align:'center',margin:0});
+    s.addText(lab[i],{x:x-0.3,y:base+0.04,w:bw+0.6,h:0.22,fontFace:FONT,fontSize:9,color:CL.ink2,align:'center',margin:0})});
+  s.addShape(px.ShapeType.line,{x:x0,y:base,w,h:0,line:{color:CL.line,width:0.75}});
+  s.addShape(px.ShapeType.roundRect,{x:8.95,y:5.3,w:PW-PX-8.95,h:1.9,fill:{color:CL.soft},line:{color:CL.soft},rectRadius:0.08});
+  s.addText([{text:nf(A.s6)+' OS',options:{fontSize:24,bold:true,color:CL.ink,breakLine:true}},{text:`entraram há 6 ou mais dias úteis e ainda não foram entregues (${p1(pc(A.s6,A.n))} dos fora do prazo).`,options:{fontSize:10.5,color:CL.ink2,breakLine:true}},{text:`Contagem de segunda a sábado, sem feriados, até ${dm(A.ref)}.`,options:{fontSize:9,color:CL.mut}}],
+    {x:9.1,y:5.4,w:PW-PX-9.25,h:1.7,fontFace:FONT,valign:'middle',margin:0});
+}
+async function gerarPpt(){
+  const b=$('bPpt'),m=$('pMsg'),txt=b.lastChild.textContent;b.disabled=true;b.lastChild.textContent='Gerando…';m.textContent='';
+  try{await loadPptx();const P=periods(),T=aggTot(P),px=new PptxGenJS();px.layout='LAYOUT_WIDE';px.title='Painel Operação Postal Gow';px.author='Painel Operação Postal Gow';
+    slideFluxo(px,P,T);slideJornada(px,P,T);slideNiv(px,P,T);
+    const g=D().gerado_em;await px.writeFile({fileName:`Painel_Postal_Gow_${g.slice(8,10)}-${g.slice(5,7)}_${g.slice(11,13)}h${g.slice(14,16)}${S.item==='Todos'?'':'_'+S.item.replace(/\s+/g,'_')}${S.d1?'_D-1':''}.pptx`});
+    m.textContent='PowerPoint gerado.'}
+  catch(e){console.error(e);m.textContent='Não consegui gerar o PowerPoint: '+(e&&e.message||e)}
+  finally{b.disabled=false;b.lastChild.textContent=txt}
+}
+$('bPpt').onclick=gerarPpt;
+
+function render(){
+  if(!VERS.length){document.querySelector('main').innerHTML='<div class="sec">Nenhuma base carregada. Rode <b>python atualizar.py entrada/ARQUIVO.xlsx</b>.</div>';return}
+  drawFilters();const d=D(),P=periods(),T=aggTot(P);
+  $('stamp').textContent=ts(d.gerado_em);
+  $('stampD1').textContent=S.d1?'Visão D-1 · OS que entraram até '+dm(corte()):'';$('stampD1').classList.toggle('on',S.d1);
+  drawCards(P,T);drawJor(P,T);drawCmp(P);drawTab(P,T);drawNiv(P,T);drawAg(P);drawQ();
+}
+render();
+})();
+</script>
+</body>
+</html>

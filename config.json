@@ -1,0 +1,11 @@
+{
+  "periodos": [
+    {"nome": "A", "ini": "2026-10-21", "fim": "2026-11-08"},
+    {"nome": "B", "ini": "2026-11-09", "fim": "2026-12-09"},
+    {"nome": "C", "ini": "2026-12-10", "fim": null}
+  ],
+  "itens": {"Box": "TV Box", "Chip": "Chip", "Chip e controle remoto": "Chip", "Controle": "Controle remoto", "Controle remoto": "Controle remoto"},
+  "itens_ordem": ["TV Box", "Chip", "Controle remoto"],
+  "feriados_obs": "Feriados extras (estaduais/municipais) no formato AAAA-MM-DD; os nacionais 2026-2027 já estão no painel",
+  "feriados": []
+}

@@ -1,0 +1,8 @@
+{
+  // Painel Operação Postal Gow – site estático (só HTML + dados agregados)
+  "name": "painel-postal-gow",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./"
+  }
+}
