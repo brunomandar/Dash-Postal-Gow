@@ -45,6 +45,7 @@ main{max-width:1240px;margin:0 auto;padding:0 28px 48px}
 .bppt{font:inherit;font-size:13px;font-weight:700;border:0;background:var(--ink);color:#fff;border-radius:9px;padding:8px 14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
 .bppt:hover{background:#000}.bppt:disabled{opacity:.6;cursor:wait}
 .bppt svg{width:15px;height:15px;display:inline}
+.selt{font:inherit;font-size:12.5px;font-weight:600;border:1px solid var(--line);border-radius:8px;padding:5px 8px;background:#fff;color:var(--ink);max-width:260px;cursor:pointer}
 .pmsg{font-size:12px;color:var(--mut);margin-right:10px}
 .stamp .d1{display:none;margin-top:2px;font-size:11.5px;color:#FFB4AE;font-weight:600}.stamp .d1.on{display:block}
 .sec{padding:34px 0 8px}
@@ -103,6 +104,7 @@ details.q summary{cursor:pointer;font-weight:700;color:var(--ink2)}
 <main>
 <div class="filters"><div class="fgrid">
   <div class="fgrp"><span class="fl">Item</span><div class="seg" id="fItem"></div></div>
+  <div class="fgrp"><span class="fl">Tipo de OS</span><select class="selt" id="fTipo" aria-label="Tipo de OS"></select></div>
   <div class="fgrp"><span class="fl" title="Pela data de entrada da OS">Períodos</span><div class="pers" id="fPer"></div></div>
   <div class="fgrp"><button class="tog" id="fD1" aria-pressed="false" title="Ver o painel até ontem, sem as OS do dia da atualização">D-1</button></div>
 </div></div>
@@ -174,7 +176,7 @@ const ts=t=>dm(t)+'/'+t.slice(0,4)+' às '+t.slice(11,13)+'h'+t.slice(14,16);
 const LET='ABC';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
-let S={ver:VERS[VERS.length-1], item:'Todos', per:store.get('dth_per')||CFG.periodos.map(p=>({...p}))};
+let S={ver:VERS[VERS.length-1], item:'Todos', tipo:'Todos', per:store.get('dth_per')||CFG.periodos.map(p=>({...p}))};
 if(!S.per.length) S.per=CFG.periodos.map(p=>({...p}));
 // Se o padrão do config.json mudou, todos passam a ver o novo padrão
 {const pad=JSON.stringify(CFG.periodos);if(store.get('dth_per_pad')!==pad){S.per=CFG.periodos.map(p=>({...p}));store.set('dth_per_pad',pad);store.set('dth_per',S.per)}}
@@ -182,7 +184,7 @@ S.d1=store.get('dth_d1')===true;
 
 /* ---------- agregação ---------- */
 const D=()=>DAD[S.ver];
-const itensSel=()=>{const d=D();return S.item==='Todos'?d.itens:d.itens.filter(i=>i===S.item)};
+const itensSel=()=>{const d=D();if(!d.chaves)return S.item==='Todos'?d.itens:d.itens.filter(i=>i===S.item);return d.chaves.filter(k=>{const [it,tp]=k.split('||');return (S.item==='Todos'||it===S.item)&&(S.tipo==='Todos'||tp===S.tipo)})};
 const addD=(s,n)=>{const d=new Date(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10)+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const corte=()=>addD(D().gerado_em.slice(0,10),-1);
 const fimP=p=>{let f=p.fim||D().ultima_entrada;if(S.d1&&f>corte())f=corte();return f};
@@ -201,6 +203,7 @@ function drawFilters(){
   const d=D(),it=['Todos',...CFG.itens_ordem];
   $('fItem').innerHTML=it.map(x=>{const has=x==='Todos'||d.itens.includes(x);return `<button data-i="${x}" class="${S.item===x?'on':''}" ${has?'':'disabled title="Sem dados nesta base"'}>${x==='Todos'?'Todos':(x==='Controle remoto'?'Cont. Remoto':x)}</button>`}).join('');
   $('fItem').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.item=b.dataset.i;render()});
+  {const tp=d.tipos||[],sel=$('fTipo');if(S.tipo!=='Todos'&&!tp.includes(S.tipo))S.tipo='Todos';sel.parentElement.style.display=tp.length?'':'none';sel.innerHTML=['Todos',...tp].map(t=>`<option value="${t}" ${S.tipo===t?'selected':''}>${t==='Todos'?'Todos os tipos':t}</option>`).join('');sel.onchange=()=>{S.tipo=sel.value;render()};}
   $('fPer').innerHTML=S.per.map((p,i)=>`<div class="per"><span class="tag">${LET[i]}</span><input type="date" data-i="${i}" data-k="ini" value="${p.ini}"><span style="color:var(--mut)">a</span><input type="date" data-i="${i}" data-k="fim" value="${p.fim||''}" title="Vazio = até a última entrada">${S.per.length>1?`<button class="x" data-r="${i}" title="Remover">×</button>`:''}</div>`).join('')
    +(S.per.length<3?`<button class="btn" id="addP" title="Adicionar período">+ Período</button>`:'')+`<button class="btn ghost" id="rstP" title="Restaurar períodos padrão" aria-label="Restaurar períodos padrão">↺</button>`;
   $('fPer').querySelectorAll('input').forEach(n=>n.onchange=()=>{S.per[n.dataset.i][n.dataset.k]=n.value||null;save()});
@@ -309,7 +312,7 @@ function pCab(px,s,tit,P){
   s.addText([{text:'Última atualização',options:{fontSize:9,color:'B9BDC3',breakLine:true}},{text:ts(D().gerado_em)+(S.d1?'  ·  Visão D-1':''),options:{fontSize:13,bold:true,color:'FFFFFF'}}],
     {x:8.8,y:0.1,w:PW-8.8-PX,h:0.62,fontFace:FONT,align:'right',valign:'middle',margin:0});
   const per=P.map(p=>`${p.nome} ${lbl(p)}`).join('  ·  ');
-  s.addText(`Painel Operação Postal Gow  |  Item: ${S.item==='Todos'?'Todos':S.item}  |  Períodos (data de entrada da OS): ${per}${S.d1?'  |  Sem as OS do dia da atualização':''}`,
+  s.addText(`Painel Operação Postal Gow  |  Item: ${S.item==='Todos'?'Todos':S.item}${S.tipo==='Todos'?'':'  |  Tipo de OS: '+S.tipo}  |  Períodos (data de entrada da OS): ${per}${S.d1?'  |  Sem as OS do dia da atualização':''}`,
     {x:PX,y:0.96,w:PWD,h:0.28,fontFace:FONT,fontSize:10,color:CL.mut,margin:0});
 }
 function pCards(px,s,arr,y,h){
