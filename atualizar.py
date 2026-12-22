@@ -11,10 +11,8 @@ Horário da atualização, nesta ordem:
 Se a base for mais antiga que a já carregada, nada é alterado (use --forcar para substituir)."""
 import sys, re, json, glob, os, unicodedata
 import pandas as pd, numpy as np, openpyxl
-
 AQUI = os.path.dirname(os.path.abspath(__file__))
 CAMPOS = ['r','cx','c','h','p','s','k','nf','nd','a','i','pe','ne','pzs','pzn','mrf']
-
 def norm(s): return re.sub(r'\s+',' ',unicodedata.normalize('NFKD',str(s)).encode('ascii','ignore').decode()).strip().lower()
 def col(d,*nomes,obrig=True):
     m={norm(c):c for c in d.columns}
@@ -22,7 +20,6 @@ def col(d,*nomes,obrig=True):
         if norm(n) in m: return m[norm(n)]
     if obrig: raise KeyError(f'Coluna não encontrada: {nomes}')
     return None
-
 def item_padrao(x,cfg):
     """Traduz o valor da coluna de item para TV Box / Chip / Controle remoto.
     1) mapa do config.json (sem diferenciar maiúsculas/acentos); 2) palavras-chave."""
@@ -36,7 +33,6 @@ def item_padrao(x,cfg):
     if tem_chip: return 'Chip'
     if 'box' in n: return 'TV Box'
     return s
-
 def carimbo(xlsx):
     # 1) aba Lista Claro
     try:
@@ -59,18 +55,19 @@ def carimbo(xlsx):
     # 3) computador
     print('Aviso: horário não encontrado (aba Lista Claro ou nome do arquivo com DD-MM e HHhMM); usando o horário do computador.')
     return pd.Timestamp.now().floor('min')
-
 def main(xlsx):
     cfg=json.load(open(os.path.join(AQUI,'config.json'),encoding='utf-8'))
     ts=carimbo(xlsx)
     d=pd.read_excel(xlsx,sheet_name='Analítico')
-    C=dict(os=col(d,'OS'),ent=col(d,'Dia de entrada'),exp=col(d,'Data expedida','Data expedição','Expedição'),dev=col(d,'Data entrega','Entrega'),
+    C=dict(os=col(d,'OS'),ent=col(d,'Dia de entrada','Dia de entrada (até 20h59 no dia; depois, próximo dia útil de segunda a sábado)'),exp=col(d,'Data expedida','Data expedição','Expedição'),dev=col(d,'Data entrega','Entrega'),
            at=col(d,'Data ativação','Data ativaçao','Ativação'),cl=col(d,'Classificação'),
            aj=col(d,'Ativação ajustada pela lista da Claro',obrig=False),a1=col(d,'Ativação.1',obrig=False),
            eleg=col(d,'Elegibilidade para ativação',obrig=False),
-           np=col(d,'Entregue no prazo objetivo?'),mr=col(d,'Em transito no prazo ?'),
+           np=col(d,'Entregue no prazo objetivo?'),mr=col(d,'Em transito no prazo ?',obrig=False),
+           lim=col(d,'Limite objetivo (chegada + MR)',obrig=False),
            pz=col(d,'Prazo de entrega (dias úteis da chegada à entrega)'),
            item=col(d,'Item','Serviço','Família do painel',obrig=False))
+    if not C['mr'] and not C['lim']: raise KeyError('Coluna não encontrada: Em transito no prazo ? / Limite objetivo (chegada + MR)')
     # Aceita data com horário (colunas Expedição/Entrega/Ativação): o painel usa só o dia
     for k in('ent','exp','dev','at'): d[C[k]]=pd.to_datetime(d[C[k]],errors='coerce',dayfirst=True).dt.normalize()
     print('Colunas de data: expedição "%s" | entrega "%s" | ativação "%s"'%(C['exp'],C['dev'],C['at']))
@@ -100,7 +97,9 @@ def main(xlsx):
     d['pe']=~d['a']&st.str.startswith('Pendente')
     d['ne']=~d['a']&(st.str.startswith('Não elegível')|eleg.str.startswith('Não elegível'))
     pz=pd.to_numeric(d[C['pz']],errors='coerce'); d['pzs']=np.where(d['k']&pz.notna(),pz,0); d['pzn']=d['k']&pz.notna()
-    d['mrf']=d['p']&(d[C['mr']]=='Fora')
+    # Fora do prazo MR: coluna "Em transito no prazo ?" se existir; senão, em trânsito com "Limite objetivo" já vencido na data da atualização
+    if C['mr']: d['mrf']=d['p']&(d[C['mr']]=='Fora')
+    else: d['mrf']=d['p']&(pd.to_datetime(d[C['lim']],errors='coerce',dayfirst=True).dt.normalize()<ts.normalize())
     d['dia']=d[C['ent']].dt.strftime('%Y-%m-%d')
     coh={}; ser={}; q={}
     for it,x in d.groupby('item'):
@@ -133,7 +132,7 @@ def main(xlsx):
     por_item=', '.join(f'{it} {sum(v[0]+v[1] for v in coh[it].values())}' for it in sorted(coh))
     print(f'OK  atualização {ts.strftime("%d/%m/%Y %Hh%M")}  |  {len(d)} OS  |  {por_item}')
     print(f'    recebidas {T["r"]}  expedidas {T["h"]}  entregues {T["k"]}  baixa {T["a"]}  improdutivas {T["i"]}  pendentes {T["pe"]}  insucessos {T["s"]}')
-
+    print(f'    em trânsito fora do prazo (MR) {T["mrf"]}  (fonte: {"coluna Em transito no prazo ?" if C["mr"] else "Limite objetivo (chegada + MR)"})')
 def escolher_base(args):
     """Usa o arquivo informado se for .xlsx; senão pega o .xlsx mais recente da pasta entrada/."""
     if args and args[0].lower().endswith(('.xlsx','.xlsm')) and os.path.isfile(args[0]): return args[0]
@@ -141,7 +140,6 @@ def escolher_base(args):
     bases=[f for f in glob.glob(os.path.join(AQUI,'entrada','*.xls*')) if not os.path.basename(f).startswith('~$')]
     if not bases: sys.exit('Nenhuma base .xlsx encontrada na pasta entrada.')
     return max(bases,key=os.path.getmtime)
-
 if __name__=='__main__':
     args=[a for a in sys.argv[1:] if not a.startswith('--')]
     base=escolher_base(args)
